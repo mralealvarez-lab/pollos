@@ -3,25 +3,27 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Arcanos — baraja de tarot moderno</title>
-  <meta name="description" content="Las 78 cartas del tarot moderno, con lectura al derecho y al revés. Gira cada carta. Un solo archivo, sin conexión.">
+  <title>TarotPollo</title>
+  <meta name="theme-color" content="#ecddd3">
+  <meta name="description" content="Aprende las 78 cartas del tarot con lecciones cortas, quiz y repaso. Un solo archivo, sin conexión.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,520;0,9..144,620;1,9..144,520&family=Outfit:wght@370;480;560&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600&family=Marcellus&display=swap">
   <style>
+/* TarotPollo: tonos nude, cacao y salvia. El arco y la luna son los dos motivos. */
 :root {
-  color-scheme: dark;
-  --ink: #161210;
-  --ink-2: #241c17;
-  --cream: #f3ead7;
-  --cream-2: #f7f1e4;
-  --muted: #cbbfaa;
-  --gold: #c4a15a;
-  --gold-dim: rgba(196, 161, 90, 0.4);
-  --wine: #8c3a32;
-  --line: rgba(228, 201, 138, 0.28);
-  --serif: "Fraunces", "Liberation Serif", "DejaVu Serif", Palatino, Georgia, serif;
-  --sans: "Outfit", "Liberation Sans", "DejaVu Sans", "Segoe UI", sans-serif;
+  color-scheme: light;
+  --piel: #ecddd3;
+  --velo: #f7efe9;
+  --arcilla: #d6b9ab;
+  --linea: #cfb3a6;
+  --cacao: #432f29;
+  --suave: #6f544a;
+  --salvia: #5f6848;
+  --granate: #8f3f37;
+  --titulo: "Marcellus", "Palatino Linotype", Palatino, Georgia, serif;
+  --texto: "Hanken Grotesk", "Avenir Next", "Segoe UI", sans-serif;
+  --carta: saturate(0.6) sepia(0.16) brightness(1.03);
 }
 
 * { box-sizing: border-box; }
@@ -29,588 +31,212 @@
 body {
   margin: 0;
   min-height: 100vh;
-  color: var(--cream);
-  font-family: var(--sans);
-  font-weight: 380;
-  line-height: 1.5;
-  background:
-    radial-gradient(880px 420px at 50% -12%, #3a2b23 0%, transparent 62%),
-    var(--ink);
+  color: var(--cacao);
+  background: var(--piel);
+  font-family: var(--texto);
+  line-height: 1.55;
+  -webkit-tap-highlight-color: transparent;
 }
-
 body.lock { overflow: hidden; }
 
 button, a { font: inherit; color: inherit; }
+button:not(:disabled) { cursor: pointer; }
+:is(button, input, textarea, summary):focus-visible { outline: 2px solid var(--cacao); outline-offset: 3px; }
+h1, h2, h3 { font-family: var(--titulo); font-weight: 400; }
 
-button:not(:disabled),
-[role="button"]:not(:disabled) { cursor: pointer; }
+.shell { width: min(1120px, calc(100% - 2.5rem)); margin: 0 auto; padding: 1.5rem 0 3rem; }
+.top { margin-bottom: 1.6rem; }
+.cabecera { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.brand { display: flex; gap: 0.7rem; align-items: center; }
+.mark { width: 2.2rem; height: 2.6rem; flex: none; }
+h1 { margin: 0; font-size: 1.75rem; line-height: 1; }
+.lede { max-width: 26ch; margin: 2.2rem 0 1.6rem; font-family: var(--titulo); font-size: clamp(1.75rem, 5.5vw, 2.7rem); line-height: 1.2; text-wrap: balance; }
 
-.shell {
-  width: min(1120px, calc(100% - 1.5rem));
-  margin: 0 auto;
-  padding: 1.4rem 0 3rem;
-}
+/* Navegación: barra inferior en el móvil, junto al nombre en pantallas anchas */
+.tabs { position: fixed; z-index: 20; inset: auto 0 0; display: flex; padding: 0.35rem 1rem calc(0.35rem + env(safe-area-inset-bottom)); background: var(--velo); border-top: 1px solid var(--linea); }
+.tab { flex: 1; min-height: 52px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.15rem; border: 0; background: transparent; color: var(--suave); font-size: 0.82rem; }
+.tab svg { width: 1.4rem; height: 1.4rem; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.tab[aria-current="page"] { color: var(--cacao); font-weight: 600; }
+.tab[aria-current="page"] svg { fill: var(--arcilla); }
+body:not([data-view="sesion"]) { padding-bottom: calc(4.2rem + env(safe-area-inset-bottom)); }
 
-.top { margin-bottom: 1.1rem; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center; }
+.search { flex: 1 1 12rem; min-width: 0; min-height: 48px; padding: 0.5rem 0; border: 0; border-bottom: 1px solid var(--cacao); border-radius: 0; background: transparent; color: var(--cacao); font: inherit; }
+.search::placeholder { color: var(--suave); opacity: 1; }
+.btn { min-height: 48px; padding: 0.6rem 1.25rem; border: 1px solid var(--cacao); border-radius: 999px; background: transparent; color: var(--cacao); text-align: center; }
+.btn-gold { background: var(--cacao); color: var(--velo); font-weight: 500; }
+.btn:disabled { opacity: 0.45; }
+.chips, .grupos { display: flex; flex-wrap: wrap; gap: 0.2rem 0.95rem; margin-top: 0.9rem; }
+.chip { min-height: 44px; padding: 0; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--suave); font-size: 0.95rem; white-space: nowrap; }
+.chip.is-on { color: var(--cacao); border-color: var(--cacao); font-weight: 600; }
+.count { margin: 0 0 1rem; color: var(--suave); }
+.integrity { margin: 0 0 0.8rem; padding: 0.7rem 0.85rem; background: var(--granate); color: #fff; }
+.empty { color: var(--suave); }
 
-.brand {
-  display: flex;
-  gap: 0.85rem;
-  align-items: center;
-}
-
-.mark {
-  width: 3rem;
-  height: 3rem;
-  flex: none;
-  color: var(--gold);
-}
-
-.eyebrow {
-  margin: 0 0 0.2rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  font-size: 0.72rem;
-  color: var(--gold);
-}
-
-h1 {
-  margin: 0;
-  font-family: var(--serif);
-  font-weight: 560;
-  font-size: clamp(2.6rem, 7vw, 4.4rem);
-  letter-spacing: -0.035em;
-  line-height: 0.88;
-}
-
-.lede {
-  max-width: 40rem;
-  margin: 0.85rem 0 0;
-  color: var(--muted);
-}
-
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 0.9rem;
-  margin: 0.9rem 0 0;
-  padding: 0;
-  list-style: none;
-  color: var(--muted);
-  font-size: 0.92rem;
-}
-
-.legend b { color: var(--cream); font-weight: 520; }
-
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  align-items: center;
-  margin-top: 1.1rem;
-}
-
-.search {
-  flex: 1 1 14rem;
-  min-width: 0;
-  min-height: 44px;
-  border-radius: 999px;
-  border: 1px solid var(--line);
-  background: var(--ink-2);
-  color: var(--cream);
-  padding: 0.55rem 0.95rem;
-}
-
-.search::placeholder { color: #9c8f7c; }
-
-.btn, .chip {
-  min-height: 44px;
-  border-radius: 999px;
-  padding: 0.5rem 0.9rem;
-  border: 1px solid var(--line);
-  background: transparent;
-  color: var(--cream);
-  white-space: nowrap;
-}
-
-.btn-gold {
-  background: var(--gold);
-  color: var(--ink);
-  border-color: var(--gold);
-  font-weight: 560;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.chip.is-on, .btn.is-on {
-  background: var(--cream);
-  color: var(--ink);
-  border-color: var(--cream);
-}
-
-.chips {
-  display: flex;
-  gap: 0.4rem;
-  overflow-x: auto;
-  max-width: 100%;
-  margin-top: 0.75rem;
-  padding-bottom: 0.15rem;
-}
-
-.count {
-  margin: 0.85rem 0 0.7rem;
-  color: var(--gold);
-  letter-spacing: 0.04em;
-  font-size: 0.92rem;
-}
-
-.integrity {
-  margin: 0 0 0.8rem;
-  padding: 0.7rem 0.85rem;
-  border-radius: 0.7rem;
-  background: #8c3a32;
-  color: #fff8f4;
-}
-
-.deck {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0.75rem;
-}
-
-.empty {
-  margin: 1rem 0 0;
-  color: var(--muted);
-}
-
+/* Baraja */
+.deck { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem 1rem; }
 .card-hit { min-width: 0; }
-
-.front-btn {
-  display: block;
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  border-radius: 0.95rem;
-  text-align: left;
-}
-
-.front-btn .plate {
-  aspect-ratio: 2 / 3.45;
-  transition: transform 180ms ease;
-}
-
-.deck .front-btn:hover .plate { transform: translateY(-4px); }
-
-.face .front-btn,
-.face .front-btn > span {
-  height: 100%;
-  display: block;
-}
-
-.face .plate { aspect-ratio: auto; }
-.reader .front-btn:hover .plate { transform: none; }
-.reader .front-btn:hover .plate.is-reversed,
-.reader .plate.is-reversed { transform: rotate(180deg); }
-
-.front-btn:focus-visible,
-.btn:focus-visible,
-.chip:focus-visible,
-.search:focus-visible,
-.flip:focus-visible {
-  outline: 2px solid var(--gold);
-  outline-offset: 3px;
-}
-
-.plate {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  padding: 12% 8% 5%;
-  background-color: #f6f0e4;
-  background-image:
-    radial-gradient(120% 70% at 50% 0%, rgba(255, 252, 245, 0.85), transparent 48%),
-    linear-gradient(180deg, #fbf6ec, #efe3cc);
-  color: #1c1612;
-  border-radius: 0.9rem;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 250, 240, 0.8),
-    0 12px 28px rgba(0, 0, 0, 0.28);
-  overflow: hidden;
-  container-type: inline-size;
-}
-
-.plate::before,
-.plate::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-}
-
-.plate::before {
-  inset: 0.42rem;
-  border: 1px solid rgba(138, 106, 48, 0.88);
-  border-radius: 0.58rem;
-}
-
-.plate::after {
-  inset: 0.64rem;
-  border: 1px solid rgba(138, 106, 48, 0.35);
-  border-radius: 0.42rem;
-}
-
-.plate.bastos { --pip: #8a5a22; }
-.plate.copas { --pip: #8c3a32; }
-.plate.espadas { --pip: #241c16; }
-.plate.oros { --pip: #8a6a2a; }
-.plate.mayor { --pip: #8a6a32; }
-
-.idx {
-  position: absolute;
-  z-index: 1;
-  top: 0.72rem;
-  left: 0.72rem;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  color: #7a5a28;
-  font-family: var(--serif);
-  font-size: 7.6cqw;
-  line-height: 1;
-}
-
-.plate.mayor .idx { color: var(--wine); }
-
-.idx svg { width: 0.92em; height: 0.92em; display: block; }
-
-.idx.rev {
-  top: auto;
-  left: auto;
-  right: 0.72rem;
-  bottom: 0.72rem;
-  transform: rotate(180deg);
-}
-
-.plate.is-reversed { transform: rotate(180deg); }
-
-.art {
-  position: relative;
-  z-index: 1;
-  flex: 1;
-  min-height: 0;
-}
-
-.art-major {
-  display: grid;
-  place-items: center;
-}
-
-.art-major svg {
-  width: min(62%, 11rem);
-  height: auto;
-  color: #8a6a32;
-}
-
-.art-pips { width: 100%; height: 100%; }
-
-.pip {
-  position: absolute;
-  width: 15%;
-  aspect-ratio: 1;
-  color: var(--pip);
-  transform: translate(-50%, -50%) rotate(var(--r));
-}
-
-.pip svg { width: 100%; height: 100%; display: block; }
-.pip.ace { width: 31%; }
-
-.art-court {
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.35rem;
-  color: var(--pip);
-}
-
-.ring {
-  width: min(48%, 8rem);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  box-shadow:
-    inset 0 0 0 1px currentColor,
-    inset 0 0 0 0.35rem rgba(246, 240, 228, 0.2),
-    inset 0 0 0 0.48rem currentColor;
-}
-
-.ring svg { width: 54%; height: 54%; }
-
-.art-court b {
-  font-family: var(--serif);
-  font-weight: 520;
-  font-size: 5.2cqw;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-}
-
-.plate-name {
-  position: relative;
-  z-index: 1;
-  margin: 0.2rem 0 0;
-  text-align: center;
-  font-family: var(--serif);
-  font-weight: 560;
-  font-size: 6.7cqw;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  text-wrap: balance;
-}
-
+.front-btn { display: block; width: 100%; padding: 0; border: 0; background: transparent; }
+.rws-img { display: block; width: 100%; aspect-ratio: 300 / 440; object-fit: cover; object-position: top; border-radius: 0.5rem; filter: var(--carta); user-select: none; -webkit-user-drag: none; }
+.plate-name { margin: 0.55rem 0 0; font-family: var(--titulo); font-size: 1.08rem; line-height: 1.25; text-align: center; }
 .back-src { display: none; }
 
-/* Ilustraciones Rider-Waite-Smith (Pamela Colman Smith, 1909, dominio público) */
-.plate.rws { padding: 0; background: #14100d; }
-.plate.rws::before { inset: 0.3rem; border: 1px solid rgba(228, 201, 138, 0.55); z-index: 2; }
-.plate.rws::after { display: none; }
-.plate.rws .rws-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
-.plate.rws .plate-name {
-  position: absolute; left: 0; right: 0; bottom: 0; margin: 0; z-index: 3;
-  padding: 1.6rem 0.5rem 0.55rem; color: var(--cream); font-size: 6.2cqw;
-  background: linear-gradient(180deg, transparent, rgba(12, 9, 7, 0.88));
-}
-
-
+/* Carta abierta */
 .reader[hidden] { display: none; }
-.reader {
-  position: fixed;
-  inset: 0;
-  z-index: 30;
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  padding: 0.65rem 0.75rem 0.85rem;
-  background: rgba(14, 10, 8, 0.88);
-}
-
-.reader-bar, .reader-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.45rem;
-  flex: none;
-  flex-wrap: wrap;
-}
-
-.reader-actions { justify-content: center; flex-wrap: wrap; }
-
-.pos {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.08em;
-  color: var(--gold);
-}
-
-.reader-stage {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.flip {
-  width: min(100%, 420px, calc((100dvh - 11.5rem) * 2 / 3.45));
-  aspect-ratio: 2 / 3.45;
-  perspective: 1400px;
-}
-
-.flip-inner {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transition: transform 640ms cubic-bezier(0.2, 0.65, 0.2, 1);
-}
-
+.reader { position: fixed; inset: 0; z-index: 30; display: flex; flex-direction: column; gap: 0.7rem; padding: 0.8rem 1.25rem calc(1rem + env(safe-area-inset-bottom)); background: var(--piel); }
+.reader-bar, .reader-actions { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; flex: none; }
+.reader-actions { justify-content: center; }
+.reader-bar .btn { border-color: transparent; padding-inline: 0.5rem; }
+.pos { margin: 0; color: var(--suave); font-variant-numeric: tabular-nums; }
+.reader-stage { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.flip { width: min(100%, 420px, calc((100dvh - 10rem) * 2 / 3.45)); aspect-ratio: 2 / 3.45; perspective: 1400px; }
+.flip-inner { position: relative; width: 100%; height: 100%; transform-style: preserve-3d; transition: transform 640ms cubic-bezier(0.2, 0.65, 0.2, 1); }
 .flip.is-flipped .flip-inner { transform: rotateY(180deg); }
-
-.face {
-  position: absolute;
-  inset: 0;
-  backface-visibility: hidden;
-  -webkit-backface-visibility: hidden;
-}
-
+.face { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; }
 .face.back { transform: rotateY(180deg); }
+.face .plate { height: 100%; display: flex; flex-direction: column; }
+.face .rws-img { flex: 1; min-height: 0; aspect-ratio: auto; transition: transform 400ms ease; }
+.face .plate-name { font-size: 1.5rem; }
+.plate.is-reversed .rws-img { transform: rotate(180deg); }
+.reading { display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: 0.5rem; background: var(--velo); }
+.reading-head { flex: none; padding: 1.3rem 1.3rem 0.5rem; }
+.kicker { margin: 0; color: var(--suave); font-size: 0.9rem; }
+.reading h3 { margin: 0.1rem 0 0; font-size: 1.75rem; line-height: 1.1; }
+.epithet, .lema { margin: 0.35rem 0 0; color: var(--suave); }
+.kw { display: flex; flex-wrap: wrap; gap: 0.1rem 1rem; margin: 0.7rem 0 0; padding: 0; list-style: none; }
+.kw li { font-weight: 600; font-size: 0.95rem; }
+.reading-scroll { overflow: auto; min-height: 0; padding: 0.2rem 1.3rem 1.3rem; }
+.block h4 { margin: 1.1rem 0 0.15rem; font-size: 0.95rem; font-weight: 600; }
+.block p { margin: 0; }
+.block.is-active { margin: 0.8rem -0.7rem 0; padding: 0.01rem 0.7rem 0.8rem; border-radius: 0.4rem; background: var(--piel); }
+.block.is-active h4 { margin-top: 0.7rem; }
 
-.face .plate,
-.face .reading { height: 100%; }
+.catalog, .foot { width: min(740px, calc(100% - 2.5rem)); margin: 3rem auto; }
+.catalog h2 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 0.4rem; }
+.catalog > p { color: var(--suave); }
+.catalog details { border-top: 1px solid var(--linea); }
+.catalog summary { min-height: 52px; display: flex; align-items: center; cursor: pointer; font-family: var(--titulo); font-size: 1.15rem; }
+.reading.flow { height: auto; margin-bottom: 1rem; }
+.foot { margin-top: 2rem; color: var(--suave); font-size: 0.92rem; }
 
-.reading {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  overflow: hidden;
-  border-radius: 0.9rem;
-  background:
-    radial-gradient(120% 50% at 50% 0%, rgba(255, 252, 245, 0.7), transparent 42%),
-    #f6f0e4;
-  color: #1c1612;
-  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.28);
+/* Vistas de aprendizaje */
+body:not([data-view="baraja"]) :is(.lede, .toolbar, .chips:not(.vista *), #count, #empty, #deck, .catalog) { display: none; }
+body[data-view="sesion"] :is(.top, .foot) { display: none; }
+.vista { max-width: 740px; margin: 0 auto; }
+.vista[hidden] { display: none; }
+.vista h2 { margin: 0 0 0.5rem; font-size: 1.9rem; line-height: 1.18; text-wrap: balance; }
+.vista h2:focus { outline: none; }
+.vista h3 { margin: 2.8rem 0 0.2rem; font-size: 1.45rem; }
+.vista p { margin: 0 0 1rem; }
+.vista .suave { color: var(--suave); }
+
+.hoy { display: grid; justify-items: center; text-align: center; padding-top: 0.6rem; }
+.hoy .suave { max-width: 34ch; }
+.arco { position: relative; width: 13.5rem; height: 17rem; margin: 0 0 1.6rem; padding: 0.55rem 0.55rem 0; border: 1px solid var(--linea); border-bottom: 0; border-radius: 999px 999px 0 0; }
+.arco div { height: 100%; display: flex; justify-content: center; align-items: flex-end; overflow: hidden; border-radius: 999px 999px 0 0; background: var(--arcilla); }
+.arco img { width: 7.6rem; aspect-ratio: 300 / 440; object-fit: cover; object-position: top; border-radius: 0.4rem 0.4rem 0 0; filter: var(--carta); margin-bottom: -0.6rem; }
+.acciones { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.hoy .acciones { justify-content: center; }
+
+.lecciones { list-style: none; margin: 0.7rem 0 0; padding: 0; border-bottom: 1px solid var(--linea); }
+.leccion { display: flex; align-items: center; gap: 1rem; width: 100%; min-height: 72px; padding: 0.6rem 0; border: 0; border-top: 1px solid var(--linea); background: transparent; text-align: left; }
+.leccion b { display: block; font-weight: 600; }
+.leccion small { color: var(--suave); font-size: 0.92rem; }
+.leccion .txt { flex: 1; min-width: 0; }
+.leccion .estado { color: var(--salvia); font-weight: 600; font-size: 0.92rem; }
+.leccion img, .leccion .sello { width: 2.4rem; height: 3.1rem; flex: none; border-radius: 999px 999px 0 0; }
+.leccion img { object-fit: cover; object-position: 50% 12%; filter: var(--carta); }
+.leccion .sello { display: grid; place-items: center; padding-top: 0.3rem; background: var(--arcilla); font-family: var(--titulo); font-size: 1.1rem; }
+.check { display: flex; align-items: center; gap: 0.7rem; min-height: 48px; margin: 0.6rem 0; }
+.check input { width: 1.3rem; height: 1.3rem; accent-color: var(--cacao); }
+
+.barra-sesion { display: flex; align-items: center; gap: 1rem; margin-bottom: 1.4rem; }
+.barra-sesion .btn { border-color: transparent; padding-inline: 0; }
+.avance { flex: 1; height: 3px; background: var(--linea); }
+.avance i { display: block; height: 100%; background: var(--cacao); transition: width 250ms ease; }
+.lamina { display: block; width: min(100%, 15rem, 32dvh); aspect-ratio: 300 / 440; object-fit: cover; object-position: top; border-radius: 0.5rem; margin: 1rem auto 1.4rem; filter: var(--carta); }
+.lamina.entera { width: min(100%, 17rem, 38dvh); }
+.lamina.reves { transform: rotate(180deg); }
+.vista .lema { margin: 0 0 0.6rem; font-size: 1.1rem; }
+.vista .kw { margin-bottom: 1.3rem; }
+.pista { padding: 1.1rem 1.2rem; border-radius: 0.5rem; background: var(--velo); }
+.pista strong, .bloque strong { display: block; font-weight: 600; }
+.tabla { width: 100%; border-collapse: collapse; margin-bottom: 1.2rem; }
+.tabla th, .tabla td { text-align: left; padding: 0.65rem 1rem 0.65rem 0; border-bottom: 1px solid var(--linea); vertical-align: top; }
+.tabla th { width: 6.5rem; font-family: var(--titulo); font-weight: 400; font-size: 1.1rem; line-height: 1.4; }
+.ops { display: grid; gap: 0.6rem; margin: 1rem 0; }
+.ops.img { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.op { min-height: 56px; padding: 0.8rem 1.1rem; border: 1.5px solid transparent; border-radius: 0.5rem; background: var(--velo); text-align: left; line-height: 1.4; }
+.ops.img .op { padding: 0.3rem; }
+.op img { display: block; width: 100%; aspect-ratio: 300 / 440; object-fit: cover; object-position: top; border-radius: 0.3rem; filter: var(--carta); }
+.op:disabled { color: var(--cacao); opacity: 0.5; }
+.op.bien, .op.mal { opacity: 1; }
+.op.bien { border-color: var(--salvia); }
+.op.mal { border-color: var(--granate); }
+.respuesta-bien { color: var(--salvia); }
+.respuesta-mal { color: var(--granate); }
+.pie-sesion { position: sticky; bottom: 0; display: flex; padding: 1.4rem 0 calc(0.9rem + env(safe-area-inset-bottom)); background: linear-gradient(180deg, transparent, var(--piel) 30%); }
+.pie-sesion .btn { flex: 1; }
+
+.datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.3rem 1rem; margin: 1.8rem 0 0; color: var(--suave); }
+.datos b { display: block; font-family: var(--titulo); font-weight: 400; font-size: 1.7rem; line-height: 1.2; color: var(--cacao); }
+.hoy .datos { gap: 2rem; margin: 0.8rem 0 1.4rem; }
+.semana { display: flex; justify-content: space-between; max-width: 26rem; margin: 1.4rem 0 0; padding: 0; list-style: none; text-align: center; color: var(--suave); }
+.semana svg { display: block; width: 2.2rem; height: 2.2rem; margin-bottom: 0.25rem; }
+.semana circle { fill: none; stroke: var(--linea); }
+.semana .si circle { fill: var(--arcilla); stroke: none; }
+.semana path { fill: var(--cacao); }
+.semana .hoy-dia { color: var(--cacao); font-weight: 600; }
+.semana .hoy-dia:not(.si) circle { stroke: var(--cacao); }
+.mapa { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.75rem, 1fr)); gap: 0.55rem 0.45rem; }
+.mini { padding: 0 0 0.3rem; border: 0; border-bottom: 3px solid transparent; background: transparent; }
+.mini img { display: block; width: 100%; aspect-ratio: 300 / 440; object-fit: cover; object-position: top; border-radius: 0.25rem; filter: grayscale(1) sepia(0.35); opacity: 0.32; }
+.mini.n1 img, .mini.n2 img { filter: var(--carta); opacity: 1; }
+.mini.n1 { border-color: var(--arcilla); }
+.mini.n2 { border-color: var(--salvia); }
+.copia { margin-top: 2.8rem; border-top: 1px solid var(--linea); }
+.copia summary { min-height: 56px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+.copia textarea { width: 100%; min-height: 6rem; margin-bottom: 0.7rem; padding: 0.8rem; border: 1px solid var(--linea); border-radius: 0.5rem; background: var(--velo); color: var(--cacao); font: 16px/1.4 var(--texto); }
+
+@media (max-width: 519px) {
+  .ops.img { grid-template-columns: repeat(2, minmax(0, 8.5rem)); justify-content: center; }
 }
-
-.reading-head { padding: 0.95rem 1rem 0.35rem; flex: none; }
-
-.kicker {
-  margin: 0;
-  color: var(--wine);
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  font-size: 0.68rem;
-}
-
-.reading h3 {
-  margin: 0.15rem 0 0;
-  font-family: var(--serif);
-  font-weight: 560;
-  font-size: clamp(1.45rem, 4vw, 1.9rem);
-  letter-spacing: -0.03em;
-  line-height: 1.05;
-}
-
-.epithet {
-  margin: 0.25rem 0 0;
-  font-family: var(--serif);
-  font-style: italic;
-  color: #5c4d3c;
-}
-
-.kw {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin: 0.55rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.kw li {
-  border: 1px solid rgba(138, 106, 48, 0.45);
-  border-radius: 999px;
-  padding: 0.12rem 0.5rem;
-  font-size: 0.75rem;
-  letter-spacing: 0.02em;
-}
-
-.reading-scroll {
-  overflow: auto;
-  min-height: 0;
-  padding: 0.2rem 1rem 1rem;
-}
-
-.block h4 {
-  margin: 0.85rem 0 0.2rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: #8a6a32;
-  font-weight: 560;
-}
-
-.block p { margin: 0; font-size: 0.95rem; line-height: 1.5; }
-
-.block.is-active {
-  background: rgba(166, 132, 61, 0.12);
-  border-radius: 0.65rem;
-  padding: 0.15rem 0.6rem 0.65rem;
-  margin-top: 0.45rem;
-}
-
-.reading.flow { height: auto; box-shadow: none; }
-.reading.flow .reading-scroll { overflow: visible; }
-
-.catalog {
-  width: min(740px, calc(100% - 1.5rem));
-  margin: 2.5rem auto 3rem;
-}
-
-.catalog h2 {
-  font-family: var(--serif);
-  font-weight: 560;
-  font-size: 1.8rem;
-  letter-spacing: -0.03em;
-  margin: 0 0 0.4rem;
-}
-
-.catalog > p { color: var(--muted); margin: 0 0 0.6rem; }
-
-.catalog details {
-  border-top: 1px solid var(--line);
-  padding: 0.35rem 0 0.8rem;
-}
-
-.catalog summary {
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-  font-family: var(--serif);
-  font-size: 1.2rem;
-}
-
-.foot {
-  width: min(740px, calc(100% - 1.5rem));
-  margin: 0 auto 2.5rem;
-  color: var(--muted);
-  font-size: 0.92rem;
-}
-
 @media (min-width: 720px) {
-  .deck { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.9rem; }
-  .shell { width: min(1120px, calc(100% - 3rem)); }
+  .shell { width: min(1120px, calc(100% - 4rem)); padding-top: 2rem; }
+  body:not([data-view="sesion"]) { padding-bottom: 0; }
+  .tabs { position: static; gap: 1.8rem; padding: 0; border: 0; background: transparent; }
+  .tab { min-height: 44px; font-size: 1rem; }
+  .tab svg { display: none; }
+  .tab[aria-current="page"] { box-shadow: inset 0 -2px var(--cacao); }
+  .deck { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.2rem 1.5rem; }
+  .datos { grid-template-columns: repeat(4, auto); }
+  .hoy .datos { grid-template-columns: repeat(2, auto); }
 }
-
-@media (min-width: 1040px) {
-  .deck { grid-template-columns: repeat(5, minmax(0, 1fr)); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .flip-inner, .front-btn .plate { transition: none; }
-}
-
+@media (min-width: 1040px) { .deck { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .flip-inner, .face .rws-img, .avance i { transition: none; } }
   </style>
 </head>
-<body>
+<body data-view="baraja">
   <!-- Baraja completa: 78 cartas (22 mayores + 56 menores). -->
   <div class="shell">
     <header class="top">
-      <div class="brand">
-        <svg class="mark" viewBox="0 0 64 64" aria-hidden="true">
-          <circle cx="32" cy="32" r="22" fill="none" stroke="currentColor" stroke-width="1.4"></circle>
-          <path d="M32 10l3.2 10.4 10.8.2-8.6 6.5 3.2 10.4L32 31.4 23.4 37.5l3.2-10.4-8.6-6.5 10.8-.2z" fill="currentColor"></path>
-          <circle cx="32" cy="32" r="3.2" fill="#8c3a32"></circle>
-        </svg>
-        <div>
-          <p class="eyebrow">Tarot moderno</p>
-          <h1>Arcanos</h1>
+      <div class="cabecera">
+        <div class="brand">
+          <svg class="mark" viewBox="0 0 44 52" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+            <path d="M2 51V22a20 20 0 0 1 40 0v29z" fill="#d6b9ab" stroke="none"/>
+            <path d="M10 40a12 12 0 0 1 24 0zM4 40h36M22 23v-7M11.500 28.500l-4.500-4.500M32.500 28.500l4.500-4.500"/>
+          </svg>
+          <h1>TarotPollo</h1>
         </div>
+        <nav class="tabs" aria-label="Secciones">
+          <button class="tab" type="button" data-ir="baraja" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="4" width="11" height="16" rx="1.500"/><path d="M5 7v11"/></svg>Baraja</button>
+          <button class="tab" type="button" data-ir="aprender"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8a7 7 0 0 1 14 0v8z"/></svg>Aprender</button>
+          <button class="tab" type="button" data-ir="progreso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 14.500A8 8 0 1 1 10 4.500a6.500 6.500 0 0 0 9 10z"/></svg>Progreso</button>
+        </nav>
       </div>
-      <p class="lede">Las 78 cartas del tarot moderno, en el orden Rider-Waite: La Fuerza es el VIII y La Justicia el XI. Toca una carta y gírala para leerla entera —al derecho, al revés, en el amor, en el trabajo y con un consejo. Este archivo funciona solo, sin instalar nada.</p>
-      <ul class="legend">
-        <li><b>Mayores</b> el viaje</li>
-        <li><b>Bastos</b> fuego</li>
-        <li><b>Copas</b> agua</li>
-        <li><b>Espadas</b> aire</li>
-        <li><b>Oros</b> tierra</li>
-      </ul>
+      <p class="lede">Las 78 cartas, para leerlas con calma</p>
       <div class="toolbar">
-        <input class="search" id="q" type="search" placeholder="Buscar por nombre o palabra" aria-label="Buscar cartas">
+        <input class="search" id="q" type="search" placeholder="Buscar una carta" aria-label="Buscar cartas">
         <button class="btn" id="random" type="button">Carta al azar</button>
       </div>
       <div class="chips" role="toolbar" aria-label="Filtrar la baraja">
@@ -622,6 +248,11 @@ h1 {
         <button class="chip" type="button" data-filter="oros" aria-pressed="false">Oros</button>
       </div>
     </header>
+    <div>
+    <section class="vista" id="v-aprender" aria-label="Aprender" hidden></section>
+    <section class="vista" id="v-progreso" aria-label="Progreso" hidden></section>
+    <section class="vista" id="v-sesion" aria-label="Lección o quiz" hidden></section>
+    </div>
     <p class="integrity" id="integrity" hidden></p>
     <p class="count" id="count">78 cartas · baraja completa</p>
     <p class="empty" id="empty" hidden>Ninguna carta coincide con esa búsqueda.</p>
@@ -3533,6 +3164,13 @@ h1 {
         document.getElementById("flip-btn").focus();
       }
 
+      /* Abre una carta desde Progreso, con toda la baraja como contexto. */
+      window.abrirCarta = function (id) {
+        q.value = "";
+        document.querySelector('[data-filter="todas"]').click();
+        open(id);
+      };
+
       function close() {
         reader.hidden = true;
         document.body.classList.remove("lock");
@@ -3605,6 +3243,496 @@ h1 {
         banner.textContent = "La baraja está incompleta: " + count + " cartas en la mesa y " + summaries + " lecturas.";
       }
       apply();
+    })();
+  </script>
+  <script>
+    /* Aprender: curso, quiz con repaso espaciado y progreso. Todo se guarda en este dispositivo. */
+    (function () {
+      /* Qué mirar en cada ilustración para recordar su significado. */
+      var PISTAS = {
+        "m-00": "Camina hacia el borde mirando al cielo, con un hatillo pequeño y una flor en la mano. El perro lo acompaña y le avisa a la vez: ilusión y un poco de atención al suelo.",
+        "m-01": "Sobre la mesa están la copa, la espada, el oro y el basto: ya tiene todas las herramientas. Una mano señala arriba y la otra abajo: baja la idea a la tierra.",
+        "m-02": "Está sentada, quieta, entre una columna negra y otra blanca. El rollo que guarda en el regazo queda medio tapado: sabe algo que aún no cuenta.",
+        "m-03": "Se recuesta entre cojines, con trigo maduro a los pies y un bosque detrás. Todo a su alrededor crece porque alguien lo cuida.",
+        "m-04": "Trono de piedra, armadura bajo la túnica y montañas secas al fondo. Nada se mueve: es la estructura que aguanta.",
+        "m-05": "Bendice a dos personas arrodilladas ante él, con dos llaves cruzadas a sus pies. Es alguien que transmite una enseñanza a otros.",
+        "m-06": "Dos figuras desnudas bajo un ángel, cada una con su árbol detrás. Nada que esconder: una elección hecha a la vista.",
+        "m-07": "Dos esfinges, una negra y otra blanca, tiran del carro, y no se ven riendas. El conductor las dirige con la voluntad.",
+        "m-08": "Una mujer cierra con suavidad la boca del león. No lucha contra él: lo calma. Sobre su cabeza flota el símbolo del infinito.",
+        "m-09": "Está solo en la cumbre nevada y levanta un farol con una estrella dentro. Alumbra solo el siguiente paso, y con eso basta.",
+        "m-10": "La rueda gira con figuras que suben y bajan, y en las esquinas cuatro seres leen tranquilos. Lo de fuera cambia, el centro no.",
+        "m-11": "Balanza en una mano y espada en alto en la otra. Primero pesa, después corta: cada acto tiene su consecuencia.",
+        "m-12": "Cuelga de un pie, pero su cara está serena y tiene un halo de luz. No sufre: mira el mundo del revés.",
+        "m-13": "El esqueleto avanza a caballo con una rosa blanca en la bandera, y al fondo sale el sol entre dos torres. Algo termina y algo empieza.",
+        "m-14": "El ángel pasa agua de una copa a otra, con un pie en tierra y otro en el agua. Busca la mezcla justa.",
+        "m-15": "Fíjate en las cadenas del cuello: están flojas. La pareja podría quitárselas. La atadura existe, y también la salida.",
+        "m-16": "El rayo arranca la corona de la torre y dos personas caen. Se rompe de golpe lo que estaba mal construido.",
+        "m-17": "Arrodillada y desnuda, vierte agua en el estanque y en la tierra bajo una gran estrella. Tras la tormenta, calma y confianza.",
+        "m-18": "Un perro y un lobo aúllan, un cangrejo sale del agua y el camino se pierde entre dos torres. De noche las formas engañan.",
+        "m-19": "Un niño monta a caballo con los brazos abiertos y girasoles detrás del muro. Nada queda en sombra.",
+        "m-20": "Un ángel toca la trompeta y la gente se levanta de sus tumbas con los brazos abiertos. Es una llamada que se responde.",
+        "m-21": "Una figura baila dentro de una corona de laurel, con un ser en cada esquina. El viaje del Loco se completa.",
+        "bastos-01": "Una mano sale de la nube con un basto del que brotan hojas. La idea está viva, aunque todavía no sea un plan.",
+        "bastos-02": "Tiene un globo del mundo en la mano y mira lejos desde la muralla. Ya ve el destino, pero aún no ha salido.",
+        "bastos-03": "De espaldas, mira el mar desde lo alto. Lo que envió ya está en camino: ahora espera lo que vuelve.",
+        "bastos-04": "Cuatro bastos sostienen una guirnalda, como un arco de fiesta, y al fondo celebran. Un logro que se comparte en casa.",
+        "bastos-05": "Cinco jóvenes cruzan sus bastos y nadie parece herido. Es más roce y competencia que guerra.",
+        "bastos-06": "Un jinete con corona de laurel pasa entre la gente. Ha ganado y los demás lo ven.",
+        "bastos-07": "Uno solo, en lo alto, frente a seis bastos que suben. Tiene ventaja de terreno, pero debe defenderla.",
+        "bastos-08": "Ocho bastos cruzan el cielo y no hay ninguna persona. Es pura velocidad: ya está todo lanzado.",
+        "bastos-09": "Lleva la cabeza vendada y se apoya en su basto, vigilando. Está cansado, pero sigue en pie.",
+        "bastos-10": "Abraza diez bastos que no le dejan ver el camino. Ha llegado lejos, cargando demasiado.",
+        "bastos-11": "Mira su basto de arriba abajo, como quien descubre algo. El desierto alrededor está por explorar.",
+        "bastos-12": "El caballo se encabrita y el jinete lleva plumas como llamas. Sale ya, con más ganas que mapa.",
+        "bastos-13": "Sostiene un girasol y tiene un gato negro a los pies. Calor hacia fuera y carácter propio.",
+        "bastos-14": "Se inclina hacia delante en el trono, casi a punto de levantarse. Dirige con visión y con ganas.",
+        "copas-01": "La copa se desborda sobre el agua y una paloma baja hacia ella. Hay más sentimiento del que cabe.",
+        "copas-02": "Dos personas se ofrecen la copa a la misma altura. Ninguna está por encima: es un encuentro entre iguales.",
+        "copas-03": "Tres amigas brindan en círculo entre frutos. La alegría crece al compartirla.",
+        "copas-04": "Con los brazos cruzados mira tres copas y no ve la cuarta que le ofrece la nube. El aburrimiento tapa lo nuevo.",
+        "copas-05": "La figura de negro mira las tres copas caídas. Detrás le quedan dos en pie, y hay un puente para volver.",
+        "copas-06": "En el patio de una casa antigua, un niño ofrece una copa llena de flores. Sabe a infancia y a recuerdo.",
+        "copas-07": "Siete copas flotan en las nubes con un castillo, joyas, un dragón. Todo tienta y nada está todavía en el suelo.",
+        "copas-08": "Se aleja de noche y deja atrás ocho copas en pie. No están rotas: simplemente ya no le bastan.",
+        "copas-09": "Sentado, satisfecho, con sus nueve copas en fila detrás. Es la cara de quien consiguió lo que quería.",
+        "copas-10": "Una pareja abre los brazos bajo un arcoíris de copas, y al lado juegan dos niños. El afecto hecho hogar.",
+        "copas-11": "Un pez asoma de su copa y él lo mira con curiosidad, sin asustarse. Así llega un sentimiento inesperado.",
+        "copas-12": "El caballo va al paso y él lleva la copa por delante, como una ofrenda. Es quien viene a declarar algo.",
+        "copas-13": "Mira fijamente una copa cerrada y muy adornada, con el agua a los pies. Siente hondo sin contarlo todo.",
+        "copas-14": "Su trono flota en un mar movido y él sigue sentado con calma. Siente las olas sin hundirse.",
+        "espadas-01": "Una mano levanta una espada que atraviesa una corona. Una idea clara corta la confusión.",
+        "espadas-02": "Con los ojos vendados y dos espadas cruzadas sobre el pecho, le da la espalda al mar. No quiere mirar, y por eso no decide.",
+        "espadas-03": "Tres espadas atraviesan un corazón bajo la lluvia. Es la carta más directa de la baraja: esto duele.",
+        "espadas-04": "Un caballero descansa tumbado, con las manos juntas y las espadas colgadas. La batalla puede esperar.",
+        "espadas-05": "Sonríe con las espadas recogidas mientras los otros se marchan abatidos. Ha ganado, y se queda solo.",
+        "espadas-06": "Una barca cruza con una persona cubierta y un niño a bordo. El agua del otro lado está más tranquila.",
+        "espadas-07": "Se va de puntillas con cinco espadas y mira atrás. Deja dos: ni el plan ni la conciencia salen limpios.",
+        "espadas-08": "Atada y con los ojos vendados, pero las espadas no la rodean del todo y las cuerdas están flojas. Buena parte del encierro es miedo.",
+        "espadas-09": "Sentada en la cama, se tapa la cara en la oscuridad. Nueve espadas en la pared, como pensamientos que no dejan dormir.",
+        "espadas-10": "Diez espadas en la espalda: no puede ir a peor. En el horizonte ya clarea.",
+        "espadas-11": "Espada en alto y cabeza girada, con el viento moviéndolo todo. Está alerta, buscando de dónde viene la noticia.",
+        "espadas-12": "Galopa contra el viento con la espada por delante. Va directo a decirlo, sin medir el golpe.",
+        "espadas-13": "Espada recta en una mano y la otra extendida. Te escucha, pero no se deja engañar.",
+        "espadas-14": "Mira de frente, con la espada en la mano y el cielo detrás. Juzga con razones que puede explicar.",
+        "oros-01": "Una mano ofrece una moneda sobre un jardín con un arco abierto. Es una semilla: hay que plantarla.",
+        "oros-02": "Baila mientras hace malabares con dos oros, y detrás los barcos suben y bajan. El equilibrio está en moverse.",
+        "oros-03": "Un artesano trabaja en el templo mientras otros dos consultan el plano. Cada uno pone su parte.",
+        "oros-04": "Un oro en la corona, otro abrazado y dos bajo los pies. No lo pierde, pero tampoco puede moverse.",
+        "oros-05": "Dos personas pasan frío en la nieve bajo una ventana iluminada. La ayuda está cerca y no la ven.",
+        "oros-06": "Con una balanza en la mano reparte monedas a quienes las piden. Pregúntate en qué lado estás tú.",
+        "oros-07": "Se apoya en la herramienta y mira su planta cargada de oros. Es una pausa para evaluar antes de cosechar.",
+        "oros-08": "Talla un oro tras otro, con los terminados colgados al lado. Se aprende repitiendo.",
+        "oros-09": "Pasea sola por su viñedo, con un halcón en la mano. Disfruta de lo que ella misma cultivó.",
+        "oros-10": "Un anciano, una pareja, un niño y dos perros bajo el mismo arco. Lo construido pasa de una generación a otra.",
+        "oros-11": "Levanta el oro con las dos manos y lo estudia. Es quien aprende algo útil, con paciencia.",
+        "oros-12": "Es el único caballero con el caballo parado. Mira su oro y el campo: llega porque no se precipita.",
+        "oros-13": "Sostiene el oro en el regazo entre flores, con un conejo cerca. Cuida lo práctico con cariño.",
+        "oros-14": "Su túnica de uvas se confunde con el jardín, y detrás está su castillo. Ha hecho crecer lo que tiene."
+      };
+
+      var BASES = [
+        { id: "base-1", t: "Cómo se compone la baraja", s: "22 mayores y 56 menores", paginas: [
+          { t: "Dos barajas en una", h: "<p>El tarot tiene 78 cartas repartidas en dos grupos.</p><p>Los <b>22 arcanos mayores</b> hablan de los grandes temas de una vida: empezar, elegir, perder, comprender. Van del Loco (0) al Mundo (XXI).</p><p>Los <b>56 arcanos menores</b> hablan del día a día: una conversación, un trabajo, una discusión, un descanso.</p>" },
+          { t: "Los menores por dentro", h: "<p>Los menores se dividen en cuatro palos: Bastos, Copas, Espadas y Oros.</p><p>Cada palo tiene 14 cartas: del As al Diez, y cuatro figuras, que son Paje, Caballero, Reina y Rey.</p><p>Si en una lectura salen muchos mayores, el asunto suele pesar más. Si casi todo son menores, probablemente depende de gestos cotidianos.</p>" }
+        ], preguntas: [
+          { p: "¿Cuántos arcanos mayores hay?", o: ["22", "14", "56", "78"], e: "Son 22, del Loco (0) al Mundo (XXI)." },
+          { p: "¿De qué hablan sobre todo los arcanos menores?", o: ["Del día a día", "Solo del dinero", "Del pasado lejano", "De los grandes giros de la vida"], e: "Los menores son lo cotidiano. Los grandes temas son cosa de los mayores." },
+          { p: "¿Cuántas cartas tiene cada palo?", o: ["14", "10", "12", "22"], e: "Diez numeradas y cuatro figuras: 14." }
+        ] },
+        { id: "base-2", t: "Los cuatro palos", s: "Fuego, agua, aire y tierra", paginas: [
+          { t: "Cada palo, un terreno", h: "<table class=\"tabla\"><tbody><tr><th>Bastos</th><td>Fuego. Ganas, acción, proyectos.</td></tr><tr><th>Copas</th><td>Agua. Emociones, vínculos, intuición.</td></tr><tr><th>Espadas</th><td>Aire. Ideas, palabras, conflictos.</td></tr><tr><th>Oros</th><td>Tierra. Cuerpo, dinero, oficio, casa.</td></tr></tbody></table><p>Un truco para recordarlos: el basto <b>arde</b>, la copa <b>se llena</b>, la espada <b>corta</b> y el oro <b>pesa</b>.</p>" },
+          { t: "Para qué te sirve", h: "<p>El palo te dice en qué terreno ocurre la carta antes de saber nada más de ella.</p><p>Si preguntas por el trabajo y salen Copas, quizá el tema no es la tarea, sino cómo te sientes con la gente.</p>" }
+        ], preguntas: [
+          { p: "¿Qué palo habla de emociones y vínculos?", o: ["Copas", "Bastos", "Espadas", "Oros"], e: "Copas es agua: lo que se siente." },
+          { p: "¿Qué elemento corresponde a Espadas?", o: ["Aire", "Fuego", "Agua", "Tierra"], e: "Espadas es aire: ideas y palabras que cortan." },
+          { p: "Sale una carta de Oros. ¿Por dónde empiezas a mirar?", o: ["Dinero, cuerpo u oficio", "Un amor nuevo", "Una discusión", "Un impulso creativo"], e: "Oros es tierra: lo material y lo que se construye." },
+          { p: "¿Qué palo es el de las ganas y la acción?", o: ["Bastos", "Oros", "Copas", "Espadas"], e: "Bastos es fuego: energía que quiere salir." }
+        ] },
+        { id: "base-3", t: "Los números, del As al Diez", s: "Leer una carta sin memorizarla", paginas: [
+          { t: "Una historia en diez pasos", h: "<table class=\"tabla\"><tbody><tr><th>As</th><td>Comienzo, semilla</td></tr><tr><th>Dos</th><td>Encuentro o elección</td></tr><tr><th>Tres</th><td>Primer fruto</td></tr><tr><th>Cuatro</th><td>Estabilidad, pausa</td></tr><tr><th>Cinco</th><td>Crisis, roce</td></tr><tr><th>Seis</th><td>Recuperar el equilibrio</td></tr><tr><th>Siete</th><td>Prueba, evaluación</td></tr><tr><th>Ocho</th><td>Movimiento, esfuerzo</td></tr><tr><th>Nueve</th><td>Casi al final</td></tr><tr><th>Diez</th><td>Culminación y cierre</td></tr></tbody></table>" },
+          { t: "Número + palo", h: "<p>Junta las dos ideas y ya tienes una primera lectura.</p><p><b>Cinco</b> (crisis) + <b>Copas</b> (emociones) = una pena. Y así es: el Cinco de Copas habla de duelo.</p><p><b>As</b> (comienzo) + <b>Oros</b> (lo material) = una oportunidad concreta.</p><p>Es una guía, no una regla. Algunas cartas se salen un poco, y la ilustración siempre manda.</p>" }
+        ], preguntas: [
+          { p: "¿Qué suelen traer los Cincos?", o: ["Crisis o roce", "Un comienzo", "Un cierre feliz", "Descanso"], e: "El Cinco rompe la calma del Cuatro." },
+          { p: "Comienzo + emociones. ¿Qué carta es?", o: ["As de Copas", "Diez de Copas", "As de Espadas", "Cuatro de Oros"], e: "El As empieza y las Copas sienten." },
+          { p: "¿Qué número cierra el ciclo?", o: ["Diez", "As", "Cuatro", "Seis"], e: "El Diez es la culminación, para bien o por exceso." }
+        ] },
+        { id: "base-4", t: "Las figuras de la corte", s: "Paje, Caballero, Reina y Rey", paginas: [
+          { t: "Cuatro maneras de vivir un palo", h: "<table class=\"tabla\"><tbody><tr><th>Paje</th><td>Aprende. Curiosidad, noticias, primeros intentos.</td></tr><tr><th>Caballero</th><td>Se mueve. Lleva el palo al extremo.</td></tr><tr><th>Reina</th><td>Lo vive por dentro. Lo cuida y lo comprende.</td></tr><tr><th>Rey</th><td>Lo dirige hacia fuera. Decide y responde.</td></tr></tbody></table>" },
+          { t: "¿Es una persona?", h: "<p>A veces una figura recuerda a alguien cercano. Pero casi siempre es más útil leerla como una <b>actitud</b>: tuya, de otra persona o la que pide el momento.</p><p>Por eso no importa el género de la figura. Cualquiera puede estar en modo Reina de Espadas.</p>" }
+        ], preguntas: [
+          { p: "¿Qué figura está aprendiendo?", o: ["Paje", "Rey", "Reina", "Caballero"], e: "El Paje es quien empieza y pregunta." },
+          { p: "¿Cuál es la lectura más útil de una figura?", o: ["Una actitud", "Siempre una persona concreta", "Una fecha", "Un lugar"], e: "Puede ser alguien, pero leerla como actitud casi siempre aclara más." },
+          { p: "¿Qué figura lleva la energía del palo al extremo y se lanza?", o: ["Caballero", "Reina", "Paje", "Rey"], e: "El Caballero es movimiento, a veces demasiado." }
+        ] },
+        { id: "base-5", t: "Al derecho y al revés", s: "Qué cambia cuando la carta sale invertida", paginas: [
+          { t: "La misma fuerza, torcida", h: "<p>Una carta al revés no significa lo contrario, ni que algo malo vaya a pasar. Es la misma fuerza que no fluye bien. Prueba estas tres preguntas:</p><table class=\"tabla\"><tbody><tr><th>Bloqueada</th><td>¿Qué la está frenando?</td></tr><tr><th>En exceso</th><td>¿Dónde hay demasiado?</td></tr><tr><th>Hacia dentro</th><td>¿Se vive en secreto o en silencio?</td></tr></tbody></table>" },
+          { t: "Un ejemplo", h: "<p>El Sol al derecho es alegría y claridad. Al revés no es tristeza sin más: puede ser alegría que cuesta sentir, optimismo forzado o algo bueno que aún no te atreves a contar.</p><p>Al empezar, puedes leer todas las cartas al derecho. Cuando te sientas a gusto, activa las cartas al revés en el quiz.</p>" }
+        ], preguntas: [
+          { p: "¿Qué indica una carta al revés?", o: ["La misma fuerza, bloqueada o en exceso", "Justo lo contrario", "Mala suerte", "Que hay que repetir la tirada"], e: "Es la misma energía sin fluir bien." },
+          { p: "La Fuerza es coraje paciente. ¿Qué podría ser al revés?", o: ["Dureza que esconde inseguridad", "Un viaje inesperado", "Dinero que llega", "Una boda"], e: "Es el mismo tema, el coraje, pero torcido." },
+          { p: "Si estás empezando, ¿qué puedes hacer?", o: ["Leer todas las cartas al derecho", "Quitar los arcanos menores", "Saltarte las cartas difíciles", "Sacar siempre diez cartas"], e: "Es una opción válida. El revés se añade después." }
+        ] }
+      ];
+
+      var PALOS = { bastos: "Bastos", copas: "Copas", espadas: "Espadas", oros: "Oros" };
+      var GRUPOS = { mayor: "Mayores", bastos: "Bastos", copas: "Copas", espadas: "Espadas", oros: "Oros" };
+      var CLAVE = "tarotpollo.progreso.v1";
+      var ESPERA = [0, 1, 3, 7, 16, 35]; /* días hasta el siguiente repaso, según el nivel */
+      var DOMINADA = 4;
+      var POR_SESION = 10;
+
+      var $ = function (id) { return document.getElementById(id); };
+      var cartas = {};
+      var orden = [];
+
+      document.querySelectorAll("#deck .card-hit").forEach(function (el) {
+        var id = el.getAttribute("data-id");
+        var bloques = {};
+        el.querySelectorAll(".block").forEach(function (b) {
+          bloques[b.querySelector("h4").textContent] = b.querySelector("p").textContent;
+        });
+        cartas[id] = {
+          id: id,
+          grupo: el.getAttribute("data-suit") || "mayor",
+          nombre: el.querySelector("h3").textContent,
+          lema: el.querySelector(".epithet").textContent,
+          claves: Array.prototype.map.call(el.querySelectorAll(".kw li"), function (li) { return li.textContent; }),
+          img: el.querySelector(".rws-img").src,
+          derecho: bloques["Al derecho"],
+          reves: bloques["Al revés"]
+        };
+        orden.push(id);
+      });
+
+      var MODULOS = [
+        { t: "Las bases", s: "Empieza aquí. Con esto ya puedes orientarte en cualquier carta.", l: BASES },
+        { t: "Arcanos mayores", s: "El viaje del Loco, en cuatro etapas.", l: [
+          leccion("may-1", "La salida", "m", 0, 5), leccion("may-2", "Encontrar el rumbo", "m", 6, 10),
+          leccion("may-3", "La transformación", "m", 11, 16), leccion("may-4", "La luz al final", "m", 17, 21)] }
+      ];
+      Object.keys(PALOS).forEach(function (p) {
+        var intro = { bastos: "Fuego: ganas y acción.", copas: "Agua: emociones y vínculos.", espadas: "Aire: ideas y conflictos.", oros: "Tierra: cuerpo, dinero y oficio." }[p];
+        MODULOS.push({ t: PALOS[p], s: intro, l: [
+          leccion(p + "-a", "Del As al Cinco", p, 1, 5), leccion(p + "-b", "Del Seis al Diez", p, 6, 10), leccion(p + "-c", "La corte", p, 11, 14)] });
+      });
+      var LECCIONES = [];
+      MODULOS.forEach(function (m) { m.l.forEach(function (l) { l.modulo = m.t; LECCIONES.push(l); }); });
+
+      function leccion(id, t, pre, a, b) {
+        var ids = [];
+        for (var i = a; i <= b; i += 1) ids.push(pre + "-" + (i < 10 ? "0" : "") + i);
+        return { id: id, t: t, cartas: ids, s: cartas[ids[0]].nombre + " a " + cartas[ids[ids.length - 1]].nombre };
+      }
+
+      /* ---------- Progreso guardado ---------- */
+      var guardaBien = true;
+      var P = cargar();
+
+      function limpio(x) {
+        var r = { c: {}, l: {}, d: [] };
+        if (!x || typeof x !== "object") return r;
+        var n = function (v) { return Number.isInteger(v) && v >= 0; };
+        Object.keys(x.c || {}).forEach(function (id) {
+          var v = x.c[id];
+          if (cartas[id] && v && n(v.n) && v.n < ESPERA.length && n(v.p)) r.c[id] = { n: v.n, p: v.p };
+        });
+        LECCIONES.forEach(function (l) { if (x.l && n(x.l[l.id])) r.l[l.id] = x.l[l.id]; });
+        if (Array.isArray(x.d)) r.d = x.d.filter(function (v, i, a) { return n(v) && v <= hoy() && a.indexOf(v) === i; }).sort(function (a, b) { return a - b; });
+        return r;
+      }
+      function cargar() {
+        try { return limpio(JSON.parse(localStorage.getItem(CLAVE))); } catch (e) { return limpio(null); }
+      }
+      function guardar() {
+        try { localStorage.setItem(CLAVE, JSON.stringify(P)); guardaBien = true; } catch (e) { guardaBien = false; }
+      }
+      /* Número de día en la hora local, para que la racha cambie a medianoche. */
+      function hoy() {
+        var d = new Date();
+        return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+      }
+      function racha() {
+        var h = hoy(), dia = P.d.indexOf(h) >= 0 ? h : h - 1, n = 0;
+        while (P.d.indexOf(dia) >= 0) { n += 1; dia -= 1; }
+        return n;
+      }
+      function marcarDia() { if (P.d.indexOf(hoy()) < 0) P.d.push(hoy()); }
+      function pendientes() {
+        var h = hoy();
+        return orden.filter(function (id) { return P.c[id] && P.c[id].p <= h; });
+      }
+      function anotar(id, bien) {
+        var c = P.c[id] || { n: 0, p: hoy() };
+        if (!bien) c = { n: 0, p: hoy() };
+        else if (c.p <= hoy()) {
+          c.n = Math.min(c.n + 1, ESPERA.length - 1);
+          c.p = hoy() + ESPERA[c.n];
+        }
+        P.c[id] = c;
+        guardar();
+      }
+      function dominadas(ids) { return ids.filter(function (id) { return P.c[id] && P.c[id].n >= DOMINADA; }).length; }
+      function vistas(ids) { return ids.filter(function (id) { return P.c[id]; }).length; }
+      function siguiente() { return LECCIONES.find(function (l) { return P.l[l.id] === undefined; }); }
+
+      /* ---------- Utilidades ---------- */
+      function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+      function cuenta(n, uno, varios) { return n + " " + (n === 1 ? uno : varios); }
+      function mezcla(a) {
+        a = a.slice();
+        for (var i = a.length - 1; i > 0; i -= 1) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+        return a;
+      }
+      function frase(t) { var m = t.match(/^.*?[.?!](?=\s|$)/); return m ? m[0] : t; }
+      function kw(c) { return '<ul class="kw">' + c.claves.map(function (k) { return "<li>" + esc(k) + "</li>"; }).join("") + "</ul>"; }
+
+      /* ---------- Navegación ---------- */
+      var S = null; /* sesión en curso */
+
+      function ir(v) {
+        if (location.hash === "#" + v) mostrar(); else location.hash = v;
+      }
+      function mostrar() {
+        var v = location.hash.slice(1);
+        if (v === "sesion" && !S) { history.replaceState(null, "", "#aprender"); v = "aprender"; }
+        if (["baraja", "aprender", "progreso", "sesion"].indexOf(v) < 0) v = "baraja";
+        if (v !== "sesion") S = null;
+        document.body.setAttribute("data-view", v);
+        document.querySelectorAll("[data-ir]").forEach(function (b) {
+          if (b.getAttribute("data-ir") === v) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+        });
+        ["aprender", "progreso", "sesion"].forEach(function (x) { $("v-" + x).hidden = x !== v; });
+        if (v === "aprender") pintarAprender();
+        if (v === "progreso") pintarProgreso();
+        window.scrollTo(0, 0);
+      }
+      document.querySelectorAll("[data-ir]").forEach(function (b) {
+        b.addEventListener("click", function () { ir(b.getAttribute("data-ir")); });
+      });
+      window.addEventListener("hashchange", mostrar);
+
+      /* ---------- Aprender ---------- */
+      var grupo = "vistas";
+      var conReves = false;
+
+      function pintarAprender() {
+        var pend = pendientes().length, sig = siguiente(), r = racha(), h = "";
+        var titulo = pend ? "Tienes " + cuenta(pend, "carta", "cartas") + " para repasar" : sig ? (LECCIONES.indexOf(sig) ? "Tu siguiente lección" : "Empieza por aquí") : "Has completado el curso";
+        var texto = pend ? "Repasar justo cuando empiezas a olvidar es lo que hace que se queden."
+          : sig ? sig.modulo + ": " + sig.t + "."
+          : "Vuelve mañana: el repaso te traerá las cartas cuando toque.";
+        var portada = pend ? pendientes()[0] : sig ? (sig.cartas ? sig.cartas[0] : "m-17") : "m-21";
+        h += '<section class="hoy"><div class="arco"><div><img src="' + cartas[portada].img + '" alt=""></div></div><h2>' + titulo + "</h2><p class=\"suave\">" + esc(texto) + (r > 1 ? " Llevas " + r + " días seguidos." : "") + '</p><div class="acciones">';
+        if (pend) h += '<button class="btn btn-gold" type="button" data-repaso>Repasar ' + (pend > POR_SESION ? POR_SESION + " de " + pend : "ahora") + "</button>";
+        if (sig) h += '<button class="btn' + (pend ? "" : " btn-gold") + '" type="button" data-leccion="' + sig.id + '">' + (pend ? "Siguiente lección" : "Empezar lección") + "</button>";
+        h += "</div></section>";
+        MODULOS.forEach(function (m) {
+          h += "<h3>" + m.t + '</h3><p class="suave">' + m.s + '</p><ol class="lecciones">';
+          m.l.forEach(function (l, i) {
+            h += '<li><button class="leccion" type="button" data-leccion="' + l.id + '">' +
+              (l.cartas ? '<img src="' + cartas[l.cartas[0]].img + '" alt="">' : '<span class="sello" aria-hidden="true">' + (i + 1) + "</span>") +
+              '<span class="txt"><b>' + esc(l.t) + "</b><small>" + esc(l.s) + '</small></span><span class="estado">' + (P.l[l.id] !== undefined ? "Hecha" : "") + "</span></button></li>";
+          });
+          h += "</ol>";
+        });
+        h += '<h3>Quiz libre</h3><p class="suave">Diez preguntas de las cartas que elijas. También cuentan para tu progreso.</p><div class="grupos" role="group" aria-label="Cartas del quiz">';
+        [["vistas", "Las que he visto"], ["todas", "Todas"]].concat(Object.keys(GRUPOS).map(function (g) { return [g, GRUPOS[g]]; })).forEach(function (g) {
+          h += '<button class="chip' + (grupo === g[0] ? " is-on" : "") + '" type="button" data-grupo="' + g[0] + '" aria-pressed="' + (grupo === g[0]) + '">' + g[1] + "</button>";
+        });
+        h += '</div><label class="check"><input type="checkbox" id="con-reves"' + (conReves ? " checked" : "") + "> Incluir cartas al revés</label>";
+        var n = delGrupo().length;
+        h += '<button class="btn" type="button" data-quiz' + (n ? "" : " disabled") + ">Empezar quiz</button>" + (n ? "" : '<p class="suave" style="margin-top:.6rem">Aún no has visto ninguna carta. Haz una lección o elige otro grupo.</p>');
+        $("v-aprender").innerHTML = h;
+      }
+      function delGrupo() {
+        return orden.filter(function (id) { return grupo === "todas" || (grupo === "vistas" ? P.c[id] : cartas[id].grupo === grupo); });
+      }
+
+      $("v-aprender").addEventListener("click", function (e) {
+        var b = e.target.closest("button");
+        if (!b) return;
+        if (b.hasAttribute("data-leccion")) empezarLeccion(b.getAttribute("data-leccion"));
+        else if (b.hasAttribute("data-repaso")) empezarQuiz("repaso", mezcla(pendientes()).slice(0, POR_SESION));
+        else if (b.hasAttribute("data-quiz")) empezarQuiz("quiz", mezcla(delGrupo()).slice(0, POR_SESION));
+        else if (b.hasAttribute("data-grupo")) {
+          grupo = b.getAttribute("data-grupo");
+          var y = window.scrollY;
+          pintarAprender();
+          window.scrollTo(0, y);
+          $("v-aprender").querySelector('[data-grupo="' + grupo + '"]').focus({ preventScroll: true });
+        }
+      });
+      $("v-aprender").addEventListener("change", function (e) { if (e.target.id === "con-reves") conReves = e.target.checked; });
+
+      /* ---------- Sesión: páginas de lección y preguntas ---------- */
+      function empezarLeccion(id) {
+        var l = LECCIONES.find(function (x) { return x.id === id; });
+        var pasos = l.cartas
+          ? l.cartas.map(function (c) { return { tipo: "carta", id: c }; }).concat(mezcla(l.cartas).map(function (c) { return pregunta(c, false); }))
+          : l.paginas.map(function (p) { return { tipo: "pagina", p: p }; }).concat(mezcla(l.preguntas).map(function (q) {
+              return { tipo: "pregunta", p: q.p, ops: mezcla(q.o.map(function (o, i) { return { h: esc(o), ok: i === 0 }; })), e: esc(q.e) };
+            }));
+        empezar({ modo: "leccion", l: l, pasos: pasos });
+      }
+      function empezarQuiz(modo, ids) {
+        empezar({ modo: modo, pasos: ids.map(function (id) { return pregunta(id, modo === "quiz" && conReves && Math.random() < 0.5); }) });
+      }
+      function empezar(s) {
+        s.i = 0; s.bien = 0; s.total = s.pasos.filter(function (p) { return p.tipo === "pregunta"; }).length;
+        S = s;
+        ir("sesion");
+        paso();
+      }
+
+      /* Tres cartas distintas que no compartan ideas con la correcta, mejor del mismo grupo. */
+      function distractores(id) {
+        var c = cartas[id];
+        var vale = function (x) { return x !== id && !cartas[x].claves.some(function (k) { return c.claves.indexOf(k) >= 0; }); };
+        var cerca = mezcla(orden.filter(function (x) { return vale(x) && cartas[x].grupo === c.grupo; }));
+        return cerca.slice(0, 3);
+      }
+      function pregunta(id, reves) {
+        var c = cartas[id], otras = distractores(id), q = { tipo: "pregunta", id: id, reves: reves };
+        var arma = function (f) { return mezcla([id].concat(otras).map(function (x) { return { h: f(cartas[x]), ok: x === id }; })); };
+        if (reves) {
+          q.p = "Ha salido al revés. ¿Qué lectura le corresponde?";
+          q.img = c.img;
+          q.ops = arma(function (x) { return esc(frase(x.reves)); });
+          return q;
+        }
+        var t = ["ideas", "carta", "nombre", "lema"][Math.floor(Math.random() * 4)];
+        if (t === "ideas") { q.p = "¿Qué ideas resume esta carta?"; q.img = c.img; q.ops = arma(function (x) { return esc(x.claves.join(", ")); }); }
+        if (t === "nombre") { q.p = "¿Qué carta es?"; q.img = c.img; q.ops = arma(function (x) { return esc(x.nombre); }); }
+        if (t === "lema") { q.p = "¿Qué carta se resume así?"; q.lema = c.lema; q.ops = arma(function (x) { return esc(x.nombre); }); }
+        if (t === "carta") { q.p = "¿Qué carta habla de esto?"; q.kw = c; q.enImg = true; q.ops = arma(function (x) { return '<img src="' + x.img + '" alt="' + esc(x.nombre) + '">'; }); }
+        return q;
+      }
+
+      function paso() {
+        var p = S.pasos[S.i];
+        if (!p) return fin();
+        var h = '<div class="barra-sesion"><button class="btn" type="button" data-salir>Salir</button><div class="avance" role="progressbar" aria-label="Avance" aria-valuemin="0" aria-valuemax="' + S.pasos.length + '" aria-valuenow="' + S.i + '"><i style="width:' + (100 * S.i / S.pasos.length) + '%"></i></div></div>';
+        if (p.tipo === "pagina") {
+          h += '<h2 tabindex="-1">' + esc(p.p.t) + "</h2>" + p.p.h + pie("Continuar");
+        } else if (p.tipo === "carta") {
+          var c = cartas[p.id];
+          h += '<img class="lamina entera" src="' + c.img + '" alt="Ilustración de ' + esc(c.nombre) + '"><h2 tabindex="-1">' + esc(c.nombre) + '</h2><p class="lema">' + esc(c.lema) + "</p>" + kw(c) +
+            '<p class="pista"><strong>Fíjate en</strong>' + esc(PISTAS[p.id]) + '</p><p class="bloque"><strong>Al derecho</strong>' + esc(c.derecho) + '</p><p class="bloque"><strong>Al revés</strong>' + esc(c.reves) + "</p>" + pie("Continuar");
+        } else {
+          h += '<h2 tabindex="-1">' + esc(p.p) + "</h2>";
+          if (p.img) h += '<img class="lamina' + (p.reves ? " reves" : "") + '" src="' + p.img + '" alt="Carta de la pregunta">';
+          if (p.lema) h += '<p class="lema">' + esc(p.lema) + "</p>";
+          if (p.kw) h += kw(p.kw);
+          h += '<div class="ops' + (p.enImg ? " img" : "") + '">' + p.ops.map(function (o, i) { return '<button class="op" type="button" data-op="' + i + '">' + o.h + "</button>"; }).join("") + '</div><div id="respuesta" aria-live="polite"></div>';
+        }
+        $("v-sesion").innerHTML = h;
+        window.scrollTo(0, 0);
+        $("v-sesion").querySelector("h2").focus({ preventScroll: true });
+      }
+      function pie(t) { return '<div class="pie-sesion"><button class="btn btn-gold" type="button" data-sigue>' + t + "</button></div>"; }
+
+      function responder(i) {
+        var p = S.pasos[S.i], bien = p.ops[i].ok;
+        if (p.hecha) return;
+        p.hecha = true;
+        $("v-sesion").querySelectorAll(".op").forEach(function (b, k) {
+          b.disabled = true;
+          if (p.ops[k].ok) b.classList.add("bien"); else if (k === i) b.classList.add("mal");
+        });
+        if (bien && !p.repetida) S.bien += 1;
+        if (p.id) anotar(p.id, bien);
+        if (!bien) {
+          /* La fallada vuelve al final, con las opciones en otro orden. */
+          var otra = p.id ? pregunta(p.id, p.reves) : { tipo: "pregunta", p: p.p, ops: mezcla(p.ops), e: p.e };
+          otra.repetida = true;
+          S.pasos.push(otra);
+        }
+        var c = p.id && cartas[p.id];
+        var t = c ? "<b>" + esc(c.nombre) + "</b>: " + esc(p.reves ? c.reves : PISTAS[p.id]) : p.e;
+        $("respuesta").innerHTML = '<p class="pista"><strong class="respuesta-' + (bien ? "bien" : "mal") + '">' + (bien ? "Correcto" : "No es esa. Volverá a salir al final") + "</strong>" + t + "</p>" + pie("Continuar");
+        var b = $("respuesta").querySelector("[data-sigue]");
+        b.focus({ preventScroll: true });
+        $("respuesta").scrollIntoView({ block: "end" });
+      }
+
+      function fin() {
+        marcarDia();
+        if (S.modo === "leccion") P.l[S.l.id] = hoy();
+        guardar();
+        var sig = siguiente(), r = racha();
+        var h = '<section class="hoy"><h2 tabindex="-1">' + (S.modo === "leccion" ? "Lección completada" : S.modo === "repaso" ? "Repaso terminado" : "Quiz terminado") + "</h2>" +
+          '<div class="datos"><div><b>' + S.bien + " de " + S.total + "</b>a la primera</div><div><b>" + r + "</b>" + (r === 1 ? "día seguido" : "días seguidos") + "</div></div>";
+        if (S.modo === "leccion" && S.l.cartas) h += '<p class="suave">Estas cartas volverán en el repaso a partir de mañana, cada vez más espaciadas.</p>';
+        if (!guardaBien) h += '<p class="suave">Este navegador no permite guardar datos, así que el progreso se perderá al cerrar la página.</p>';
+        h += '<div class="acciones"><button class="btn btn-gold" type="button" data-salir>Volver a Aprender</button>' +
+          (sig ? '<button class="btn" type="button" data-otra="' + sig.id + '">Siguiente: ' + esc(sig.t) + "</button>" : "") + "</div></section>";
+        $("v-sesion").innerHTML = h;
+        window.scrollTo(0, 0);
+        $("v-sesion").querySelector("h2").focus({ preventScroll: true });
+      }
+
+      $("v-sesion").addEventListener("click", function (e) {
+        var b = e.target.closest("button");
+        if (!b || !S) return;
+        if (b.hasAttribute("data-salir")) ir("aprender");
+        else if (b.hasAttribute("data-sigue")) { S.i += 1; paso(); }
+        else if (b.hasAttribute("data-op")) responder(+b.getAttribute("data-op"));
+        else if (b.hasAttribute("data-otra")) empezarLeccion(b.getAttribute("data-otra"));
+      });
+
+      /* ---------- Progreso ---------- */
+      /* La luna de cada día practicado está más llena que la del anterior; siete días, luna llena. */
+      function luna(fase) {
+        return '<svg viewBox="-11 -11 22 22" aria-hidden="true"><circle r="10"/>' + (fase ? '<path d="M0-10A10 10 0 0 1 0 10A' + (10 * Math.abs(1 - 2 * fase)).toFixed(2) + " 10 0 0 " + (fase > 0.5 ? 1 : 0) + ' 0-10"/>' : "") + "</svg>";
+      }
+      function semana() {
+        var h = hoy(), lunes = h - (new Date().getDay() + 6) % 7, n = 0;
+        return '<ol class="semana" aria-label="Esta semana">' + ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado", "Domingo"].map(function (d, i) {
+          var si = P.d.indexOf(lunes + i) >= 0;
+          if (si) n += 1;
+          return '<li class="' + (si ? "si" : "") + (lunes + i === h ? " hoy-dia" : "") + '" aria-label="' + d + (si ? ": practicado" : ": sin práctica") + '">' + luna(si ? n / 7 : 0) + (i === 2 ? "X" : d[0]) + "</li>";
+        }).join("") + "</ol>";
+      }
+      function pintarProgreso() {
+        var r = racha();
+        var t = '<div class="datos"><div><b>' + r + "</b>" + (r === 1 ? "día seguido" : "días seguidos") + "</div><div><b>" + vistas(orden) + " de 78</b>cartas vistas</div><div><b>" + dominadas(orden) + "</b>" + (dominadas(orden) === 1 ? "dominada" : "dominadas") + "</div><div><b>" +
+          Object.keys(P.l).length + " de " + LECCIONES.length + "</b>lecciones</div></div>";
+        t += semana();
+        t += '<p class="suave" style="margin-top:1.2rem">La luna crece con cada día que practicas esta semana. Una carta queda dominada cuando la aciertas en cuatro repasos separados por días. Toca cualquiera para leerla.</p>';
+        Object.keys(GRUPOS).forEach(function (g) {
+          var ids = orden.filter(function (id) { return cartas[id].grupo === g; });
+          t += "<h3>" + GRUPOS[g] + '</h3><p class="suave">' + vistas(ids) + " de " + ids.length + " vistas, " + cuenta(dominadas(ids), "dominada", "dominadas") + '</p><div class="mapa">' + ids.map(function (id) {
+            var n = !P.c[id] ? 0 : P.c[id].n >= DOMINADA ? 2 : 1;
+            return '<button class="mini n' + n + '" type="button" data-ver="' + id + '" aria-label="' + esc(cartas[id].nombre) + ", " + ["sin ver", "aprendiendo", "dominada"][n] + '"><img src="' + cartas[id].img + '" alt=""></button>';
+          }).join("") + "</div>";
+        });
+        t += '<details class="copia"><summary>Copia de seguridad</summary><p class="suave">El progreso se guarda solo en este navegador. Copia este texto para llevarlo a otro móvil, o pega aquí uno tuyo y pulsa Restaurar.</p><textarea id="copia" aria-label="Texto de la copia" spellcheck="false">' + esc(JSON.stringify(P)) + '</textarea><div class="acciones"><button class="btn" type="button" data-copiar>Copiar</button><button class="btn" type="button" data-restaurar>Restaurar</button></div><p id="copia-msg" class="suave" aria-live="polite" style="margin-top:.6rem"></p></details>';
+        $("v-progreso").innerHTML = t;
+      }
+      $("v-progreso").addEventListener("click", function (e) {
+        var b = e.target.closest("button");
+        if (!b) return;
+        if (b.hasAttribute("data-ver")) window.abrirCarta(b.getAttribute("data-ver"));
+        if (b.hasAttribute("data-copiar")) {
+          var campo = $("copia");
+          campo.select();
+          var aviso = function (ok) { $("copia-msg").textContent = ok ? "Copiado." : "Cópialo a mano: el texto ya está seleccionado."; };
+          if (navigator.clipboard) navigator.clipboard.writeText(campo.value).then(function () { aviso(true); }, function () { aviso(false); });
+          else aviso(false);
+        }
+        if (b.hasAttribute("data-restaurar")) {
+          var x = null;
+          try { x = JSON.parse($("copia").value); } catch (err) { /* se avisa abajo */ }
+          if (!x || !x.c || !x.l || !Array.isArray(x.d)) { $("copia-msg").textContent = "Ese texto no es una copia válida. Tu progreso sigue igual."; return; }
+          if (!window.confirm("Esto sustituye el progreso de este dispositivo por el de la copia. ¿Seguir?")) return;
+          P = limpio(x);
+          guardar();
+          pintarProgreso();
+          window.scrollTo(0, 0);
+        }
+      });
+
+      mostrar();
     })();
   </script>
 </body>
