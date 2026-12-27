@@ -97,10 +97,8 @@ body:not([data-view="sesion"], [data-view="tirada"], [data-view="mazo"]) { paddi
 .giro.quieto { transition: none; }
 .cara { backface-visibility: hidden; -webkit-backface-visibility: hidden; cursor: pointer; }
 .atras { position: absolute; inset: 0; transform: rotateY(180deg); }
-.sin-foto { height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.8rem; padding: 0.6rem 0.6rem 3rem; border-radius: 0.5rem; background: var(--rosa); text-align: center; line-height: 1.35; cursor: default; }
-.sin-foto p { margin: 0; }
-.sin-foto .btn { padding-inline: 0.8rem; }
 .girar { position: absolute; right: 0.3rem; bottom: 0.3rem; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; background: var(--velo); color: var(--burdeos); display: grid; place-items: center; }
+.girar[hidden] { display: none; }
 .girar svg { width: 1.4rem; height: 1.4rem; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
 /* Las fotos del segundo mazo se ven con sus propios colores */
 img[src^="blob:"] { filter: none !important; }
@@ -128,8 +126,7 @@ img[src^="blob:"] { filter: none !important; }
 .block.is-active h4 { margin-top: 0.7rem; }
 
 .catalog, .foot { width: min(740px, calc(100% - 2.5rem)); margin: 3rem auto; }
-.catalog h2 { font-size: 1.75rem; line-height: 1.2; margin: 0 0 0.4rem; }
-.catalog > p { color: var(--suave); }
+body .catalog { border-block: 1px solid var(--arena); }
 .catalog details { border-top: 1px solid var(--arena); }
 .catalog summary { min-height: 52px; display: flex; align-items: center; cursor: pointer; font-family: var(--titulo); font-size: 1.15rem; }
 .reading.flow { margin-bottom: 1rem; padding: 1.2rem 1.3rem 0; border-radius: 0.5rem; background: var(--velo); }
@@ -2067,9 +2064,8 @@ textarea.campo { min-height: 6.5rem; resize: vertical; }
     </div>
     </div>
   </div>
-  <section class="catalog" id="catalog">
-    <h2>Las 78 lecturas, una por una</h2>
-    <p>Si prefieres leer sin girar la carta, abre cada nombre. Están las 78, en orden.</p>
+  <details class="catalog" id="catalog">
+    <summary>Las 78 lecturas en texto</summary>
     <details>
       <summary>El Loco · 0</summary>
       <article class="reading flow">
@@ -3708,7 +3704,7 @@ textarea.campo { min-height: 6.5rem; resize: vertical; }
     </div>
   </article>
     </details>
-  </section>
+  </details>
   <footer class="foot">
     <p>Lectura contemporánea de la baraja Rider-Waite-Smith: símbolo para pensar, no sentencia ni diagnóstico. Las figuras de la corte son actitudes —tuyas o de alguien cerca—, no un retrato fijo. El revés es la misma fuerza bloqueada, en exceso o vuelta hacia dentro. Lo que dice de salud y dinero es para reflexionar y no sustituye a un profesional.</p>
     <p>Ilustraciones: Pamela Colman Smith, 1909 (dominio público), vía Wikimedia Commons.</p>
@@ -3831,7 +3827,6 @@ textarea.campo { min-height: 6.5rem; resize: vertical; }
         open(id);
       };
 
-      window.repintarCarta = paint;
       window.cartaAbierta = function () { return currentId; };
 
       function close() {
@@ -3887,7 +3882,7 @@ textarea.campo { min-height: 6.5rem; resize: vertical; }
       });
 
       var count = grid.querySelectorAll(".card-hit").length;
-      var summaries = document.querySelectorAll("#catalog summary").length;
+      var summaries = document.querySelectorAll("#catalog > details > summary").length;
       if (count !== 78 || summaries !== 78) {
         var banner = document.getElementById("integrity");
         banner.hidden = false;
@@ -4790,7 +4785,7 @@ textarea.campo { min-height: 6.5rem; resize: vertical; }
         apagar();
         cam = null;
         $("camara").hidden = true;
-        if ($("reader").hidden) document.body.classList.remove("lock"); else window.repintarCarta();
+        document.body.classList.remove("lock");
         aplicarMazo();
         if (location.hash === "#mazo") pintarMazo();
       }
@@ -4845,7 +4840,7 @@ textarea.campo { min-height: 6.5rem; resize: vertical; }
             var sig = orden.slice(orden.indexOf(id) + 1).find(function (x) { return !FOTOS[x]; }) || orden.find(function (x) { return !FOTOS[x]; });
             $("cam-msg").textContent = cartas[id].nombre + ": guardada.";
             c.previa = id;
-            if (!sig || c.una) return cerrarCamara();
+            if (!sig) return cerrarCamara();
             c.id = sig;
             if (c.imagen) siguienteArchivo(); else pintarCamara();
           })
@@ -4898,11 +4893,12 @@ textarea.campo { min-height: 6.5rem; resize: vertical; }
           $("giro").classList.remove("quieto");
           $("giro").setAttribute("data-id", id);
         }
-        var c = cartas[id], conFoto = AJ.mazo === "otro" && FOTOS[id], otra = conFoto ? c.rws : FOTOS[id];
+        /* Solo se puede girar una carta que ya tiene foto. */
+        $("girar").hidden = !FOTOS[id];
+        if (!FOTOS[id]) { $("stage-otro").innerHTML = ""; $("stage-front").inert = false; return; }
+        var c = cartas[id], conFoto = AJ.mazo === "otro", otra = conFoto ? c.rws : FOTOS[id];
         var girada = $("giro").classList.contains("girada");
-        $("stage-otro").innerHTML = otra
-          ? '<div class="plate' + ($("upside").getAttribute("aria-pressed") === "true" ? " is-reversed" : "") + '"><img class="rws-img" src="' + otra + '" alt="' + esc(c.nombre) + (conFoto ? ", mazo clásico" : ", mazo Magic Soul") + '"></div>'
-          : '<div class="sin-foto"><p>Aún no tienes esta carta de Magic Soul</p><button class="btn" type="button" data-foto="' + id + '">Añadir foto</button></div>';
+        $("stage-otro").innerHTML = '<div class="plate' + ($("upside").getAttribute("aria-pressed") === "true" ? " is-reversed" : "") + '"><img class="rws-img" src="' + otra + '" alt="' + esc(c.nombre) + (conFoto ? ", mazo clásico" : ", mazo Magic Soul") + '"></div>';
         $("stage-front").inert = girada;
         $("stage-otro").inert = !girada;
         $("girar").setAttribute("aria-label", girada ? "Volver al primer mazo" : "Girar para ver el otro mazo");
@@ -4911,13 +4907,7 @@ textarea.campo { min-height: 6.5rem; resize: vertical; }
         $("giro").classList.toggle("girada");
         pintarReverso(window.cartaAbierta());
       });
-      $("stage-otro").addEventListener("click", function (e) {
-        var b = e.target.closest("[data-foto]");
-        if (!b) return $("girar").click();
-        if (!hayBd) { b.previousSibling.textContent = "Este navegador no deja guardar fotos."; return; }
-        abrirCamara(b.getAttribute("data-foto"), []);
-        cam.una = true;
-      });
+      $("stage-otro").addEventListener("click", function () { $("girar").click(); });
 
       /* ---------- Diario ---------- */
       var CLAVE_D = "tarotpollo.diario.v1";
